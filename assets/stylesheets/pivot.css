@@ -6,6 +6,16 @@
 #pivot-table-output {
   margin-top: 20px;
   overflow-x: auto;
+  max-width: 100%;
+}
+
+#pivot-table-output .pvtUi {
+  max-width: 100%;
+}
+
+.pvtRendererArea {
+  padding: 5px;
+  overflow-x: auto;
 }
 
 .pvtAxisContainer,
@@ -46,9 +56,20 @@ td.pvtAxisContainer.pvtUnused li {
   height: 100vh;
   z-index: 9999;
   background: white;
-  padding: 20px;
+  padding: 56px 20px 20px;
   overflow: auto;
   box-sizing: border-box;
+}
+
+/* 全画面モード中に最前面右上へ固定表示する解除ボタン */
+.pivot-fullscreen-exit-btn {
+  position: fixed;
+  top: 12px;
+  right: 20px;
+  z-index: 10001;
+  padding: 6px 14px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 /* Adjustments when in full screen */

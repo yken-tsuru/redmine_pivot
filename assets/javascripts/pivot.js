@@ -260,17 +260,45 @@ var RedminePivot = (function ($) {
         },
 
         setupFullScreen: function () {
-            $("#fullscreen-toggle").on("click", function () {
-                var $container = $("body");
+            var $toggleBtn = $("#fullscreen-toggle");
+            var $placeholder = $("<span id='fullscreen-toggle-placeholder' class='u-hidden'></span>");
+
+            function setFullScreen(enable) {
                 var $pivotWrapper = $("#pivot-wrapper");
                 if ($pivotWrapper.length === 0) {
-                    $("#pivot-controls, #pivot-table-output").wrapAll("<div id='pivot-wrapper'></div>");
+                    $("#pivot-table-output").wrap("<div id='pivot-wrapper'></div>");
                     $pivotWrapper = $("#pivot-wrapper");
                 }
-                $pivotWrapper.toggleClass("full-screen-pivot");
-                var isFull = $pivotWrapper.hasClass("full-screen-pivot");
-                $(this).text(isFull ? window.redminePivotConfig.localeStrings.exitFullScreen : window.redminePivotConfig.localeStrings.fullScreen);
+
+                if (enable) {
+                    if ($placeholder.parent().length === 0) {
+                        $toggleBtn.before($placeholder);
+                    }
+                    $pivotWrapper.addClass("full-screen-pivot");
+                    // 全画面時はグラフ背面に隠れないようボタンを最前面のオーバーレイ先頭へ移動
+                    $toggleBtn.addClass("pivot-fullscreen-exit-btn").prependTo($pivotWrapper);
+                    $toggleBtn.text(window.redminePivotConfig.localeStrings.exitFullScreen);
+                } else {
+                    $pivotWrapper.removeClass("full-screen-pivot");
+                    $toggleBtn.removeClass("pivot-fullscreen-exit-btn");
+                    if ($placeholder.parent().length > 0) {
+                        $placeholder.replaceWith($toggleBtn);
+                    }
+                    $toggleBtn.text(window.redminePivotConfig.localeStrings.fullScreen);
+                }
                 window.dispatchEvent(new Event('resize'));
+            }
+
+            $toggleBtn.on("click", function () {
+                var isFull = $("#pivot-wrapper").hasClass("full-screen-pivot");
+                setFullScreen(!isFull);
+            });
+
+            // Esc キーでも全画面表示を解除可能にする
+            $(document).on("keydown", function (e) {
+                if (e.key === "Escape" && $("#pivot-wrapper").hasClass("full-screen-pivot")) {
+                    setFullScreen(false);
+                }
             });
         },
 
